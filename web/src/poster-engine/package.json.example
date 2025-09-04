@@ -1,0 +1,48 @@
+{
+  "name": "poster-drawing-engine",
+  "version": "1.0.0",
+  "description": "独立的海报绘制引擎，与UI框架解耦",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "example": "node example.js"
+  },
+  "keywords": [
+    "canvas",
+    "drawing",
+    "graphics",
+    "engine",
+    "framework-agnostic",
+    "typescript",
+    "functional"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "jest": "^29.0.0"
+  },
+  "optionalDependencies": {
+    "canvas": "^2.11.0"
+  },
+  "peerDependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourname/canvas-drawing-engine.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourname/canvas-drawing-engine/issues"
+  },
+  "homepage": "https://github.com/yourname/canvas-drawing-engine#readme"
+}
