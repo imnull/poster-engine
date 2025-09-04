@@ -107,3 +107,6 @@ Thumbs.db
 
 # Hot reload
 *.hot-update.*
+
+# Docs directory is intentionally not ignored
+# docs/

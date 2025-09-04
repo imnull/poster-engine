@@ -270,27 +270,57 @@ export async function renderTextLayer(
       } else {
         // 需要拆分行
         let currentLine = '';
-        for (let i = 0; i < line.length; i++) {
+        let i = 0;
+        let hasMoreContent = false;
+        
+        for (i = 0; i < line.length; i++) {
           const testLine = currentLine + line[i];
           const testWidth = measureTextWidth(ctx, testLine, letterSpacing);
           
           if (testWidth > bounds.width && currentLine !== '') {
-            // 当前行已满，渲染并开始新行
-            renderSingleLineText(ctx, currentLine, bounds.x, currentY, letterSpacing);
-            currentY += lineHeight;
-            lineCount++;
-            
-            if (maxLines && lineCount >= maxLines) break;
-            
-            currentLine = line[i];
+            // 当前行已满，检查是否是最后一行且需要省略号
+            if (maxLines && lineCount === maxLines - 1) {
+              // 这是最后一行，需要添加省略号
+              hasMoreContent = true;
+              break;
+            } else {
+              // 正常渲染当前行并开始新行
+              renderSingleLineText(ctx, currentLine, bounds.x, currentY, letterSpacing);
+              currentY += lineHeight;
+              lineCount++;
+              
+              if (maxLines && lineCount >= maxLines) {
+                hasMoreContent = true;
+                break;
+              }
+              
+              currentLine = line[i];
+            }
           } else {
             currentLine = testLine;
           }
         }
         
-        // 渲染最后一行
+        // 渲染最后一行（如果还有内容且未超过最大行数）
         if (currentLine && (!maxLines || lineCount < maxLines)) {
-          renderSingleLineText(ctx, currentLine, bounds.x, currentY, letterSpacing);
+          // 检查是否需要省略号
+          if (maxLines && lineCount === maxLines - 1 && (hasMoreContent || i < line.length)) {
+            // 需要添加省略号
+            const ellipsis = '...';
+            let truncatedLine = currentLine;
+            
+            while (truncatedLine.length > 0) {
+              const testLineWithEllipsis = truncatedLine + ellipsis;
+              const testWidth = measureTextWidth(ctx, testLineWithEllipsis, letterSpacing);
+              if (testWidth <= bounds.width) {
+                renderSingleLineText(ctx, testLineWithEllipsis, bounds.x, currentY, letterSpacing);
+                break;
+              }
+              truncatedLine = truncatedLine.slice(0, -1);
+            }
+          } else {
+            renderSingleLineText(ctx, currentLine, bounds.x, currentY, letterSpacing);
+          }
           currentY += lineHeight;
           lineCount++;
         }

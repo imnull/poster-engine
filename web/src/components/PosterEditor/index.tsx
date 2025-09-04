@@ -10,6 +10,8 @@ import {
   selectLayer,
   updateCanvas,
   getSelectedLayer,
+  serializeCanvas,
+  deserializeCanvas,
 } from '@poster-engine';
 import './PosterEditor.scss';
 
@@ -94,6 +96,49 @@ const PosterEditor: React.FC<PosterEditorProps> = ({
     setCanvasData(newCanvasData);
   };
 
+  // 导出数据
+  const handleExportData = () => {
+    try {
+      const jsonData = serializeCanvas(canvasData);
+      const blob = new Blob([jsonData], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `poster_data_${Date.now()}.json`;
+      link.click();
+      
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('导出数据失败:', error);
+      alert('导出数据失败，请重试');
+    }
+  };
+
+  // 导入数据
+  const handleImportData = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.type === 'application/json') {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const jsonData = e.target?.result as string;
+          const importedCanvasData = deserializeCanvas(jsonData);
+          setCanvasData(importedCanvasData);
+          alert('数据导入成功！');
+        } catch (error) {
+          console.error('导入数据失败:', error);
+          alert('导入数据失败，请检查JSON文件格式');
+        }
+      };
+      reader.readAsText(file);
+    } else {
+      alert('请选择有效的JSON文件');
+    }
+    // 清空input值，允许重复选择同一文件
+    event.target.value = '';
+  };
+
   const selectedLayer = getSelectedLayer(canvasData);
 
   return (
@@ -104,7 +149,7 @@ const PosterEditor: React.FC<PosterEditorProps> = ({
           <button onClick={handleAddTextLayer} className="btn-primary">
             添加文字
           </button>
-          <label className="btn-secondary file-upload-btn">
+          <label className="btn-primary file-upload-btn">
             添加图片
             <input
               type="file"
@@ -116,6 +161,18 @@ const PosterEditor: React.FC<PosterEditorProps> = ({
           <button onClick={handleExport} className="btn-success">
             导出海报
           </button>
+          <button onClick={handleExportData} className="btn-secondary">
+            导出数据
+          </button>
+          <label className="btn-secondary file-upload-btn">
+            导入数据
+            <input
+              type="file"
+              accept=".json"
+              onChange={handleImportData}
+              style={{ display: 'none' }}
+            />
+          </label>
         </div>
       </div>
 
@@ -321,6 +378,22 @@ const PosterEditor: React.FC<PosterEditorProps> = ({
                       />
                       启用自动换行
                     </label>
+                  </div>
+                  <div className="form-group">
+                    <label>最大行数：</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="20"
+                      value={(selectedLayer as TextLayerData).maxLines || ''}
+                      placeholder="不限制"
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        handleUpdateLayer(selectedLayer.id, {
+                          maxLines: value ? parseInt(value) : undefined
+                        });
+                      }}
+                    />
                   </div>
                 </>
               )}
